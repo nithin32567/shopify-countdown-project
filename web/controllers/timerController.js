@@ -1,5 +1,4 @@
 import Timer from "../models/Timer.js";
-import shopify from "../shopify.js";
 
 export const getPublicTimer = async (req, res) => {
   const { shop, productId } = req.query;

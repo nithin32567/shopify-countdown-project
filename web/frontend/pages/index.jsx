@@ -1,91 +1,73 @@
-import {
-  Card,
-  Page,
-  Layout,
-  TextContainer,
-  Image,
-  Stack,
-  Link,
-  Text,
-} from "@shopify/polaris";
-import { TitleBar } from "@shopify/app-bridge-react";
-import { useTranslation, Trans } from "react-i18next";
+import { useState } from "react";
+import { Page, Layout, Card, FormLayout, TextField, Button, Banner, Text, BlockStack, Box, Checkbox } from "@shopify/polaris";
+import { TitleBar, ResourcePicker } from "@shopify/app-bridge-react";
 
-import { trophyImage } from "../assets";
-
-import { ProductsCard } from "../components";
 
 export default function HomePage() {
-  const { t } = useTranslation();
+  const fetch = useAuthenticatedFetch();
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [product, setProduct] = useState(null);
+  const [title, setTitle] = useState("Flash Sale ends in:");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [urgencyEnabled, setUrgencyEnabled] = useState(false);
+  const [toastMsg, setToastMsg] = useState(null);
+
+  const handleProductSelection = (resources) => {
+    setPickerOpen(false);
+    const selected = resources.selection[0];
+    setProduct({
+      id: selected.id,
+      title: selected.title,
+      image: selected.images[0]?.originalSrc,
+    });
+  };
+
+  const handleSubmit = async () => {
+    if (!product || !startDate || !endDate) {
+      setToastMsg({ error: true, content: "Fill in all fields please." });
+      return;
+    }
+    try {
+      const response = await fetch("/api/timers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: product.id,
+          title,
+          startDate,
+          endDate,
+          design: { textColor: "#ffffff", backgroundColor: "#000000" },
+          urgency: { enabled: urgencyEnabled, message: "Hurry! Limited time.", thresholdMinutes: 10 }
+        }),
+      });
+      if (response.ok) setToastMsg({ error: false, content: "Timer Saved! 🎉" });
+    } catch (err) {
+      setToastMsg({ error: true, content: "Error connecting to backend." });
+    }
+  };
+
   return (
     <Page narrowWidth>
-      <TitleBar title={t("HomePage.title")} />
+      <TitleBar title="Timer Manager" />
+      <ResourcePicker resourceType="Product" open={pickerOpen} onSelection={handleProductSelection} onCancel={() => setPickerOpen(false)} />
       <Layout>
         <Layout.Section>
+          {toastMsg && <Box paddingBlockEnd="400"><Banner tone={toastMsg.error ? "critical" : "success"}>{toastMsg.content}</Banner></Box>}
           <Card sectioned>
-            <Stack
-              wrap={false}
-              spacing="extraTight"
-              distribution="trailing"
-              alignment="center"
-            >
-              <Stack.Item fill>
-                <TextContainer spacing="loose">
-                  <Text as="h2" variant="headingMd">
-                    {t("HomePage.heading")}
-                  </Text>
-                  <p>
-                    <Trans
-                      i18nKey="HomePage.yourAppIsReadyToExplore"
-                      components={{
-                        PolarisLink: (
-                          <Link url="https://polaris.shopify.com/" external />
-                        ),
-                        AdminApiLink: (
-                          <Link
-                            url="https://shopify.dev/api/admin-graphql"
-                            external
-                          />
-                        ),
-                        AppBridgeLink: (
-                          <Link
-                            url="https://shopify.dev/apps/tools/app-bridge"
-                            external
-                          />
-                        ),
-                      }}
-                    />
-                  </p>
-                  <p>{t("HomePage.startPopulatingYourApp")}</p>
-                  <p>
-                    <Trans
-                      i18nKey="HomePage.learnMore"
-                      components={{
-                        ShopifyTutorialLink: (
-                          <Link
-                            url="https://shopify.dev/apps/getting-started/add-functionality"
-                            external
-                          />
-                        ),
-                      }}
-                    />
-                  </p>
-                </TextContainer>
-              </Stack.Item>
-              <Stack.Item>
-                <div style={{ padding: "0 20px" }}>
-                  <Image
-                    source={trophyImage}
-                    alt={t("HomePage.trophyAltText")}
-                    width={120}
-                  />
-                </div>
-              </Stack.Item>
-            </Stack>
+            <FormLayout>
+              <Box border="divider" padding="400" borderRadius="base">
+                {product ? <Text fontWeight="bold">Target: {product.title}</Text> : <Button onClick={() => setPickerOpen(true)}>Select Product</Button>}
+              </Box>
+              <TextField label="Timer Headline" value={title} onChange={setTitle} autoComplete="off" />
+              <FormLayout.Group>
+                <TextField label="Start" type="datetime-local" value={startDate} onChange={setStartDate} autoComplete="off" />
+                <TextField label="End" type="datetime-local" value={endDate} onChange={setEndDate} autoComplete="off" />
+              </FormLayout.Group>
+              <Checkbox label="Enable Urgency (Red Pulse)" checked={urgencyEnabled} onChange={setUrgencyEnabled} />
+              <Button primary onClick={handleSubmit}>Save Timer</Button>
+            </FormLayout>
           </Card>
-        </Layout.Section>
-        <Layout.Section>
-          <ProductsCard />
         </Layout.Section>
       </Layout>
     </Page>
