@@ -1,0 +1,87 @@
+/* ═══════════════════════════════════════════
+   Countdown Timer Widget — Storefront Styles
+   ═══════════════════════════════════════════ */
+
+#countdown-timer-widget {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* ─── Container Base ────────────────────── */
+.ct-wrapper {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ct-wrapper:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* ─── Urgency Color Pulse Animation ──────
+   Triggered when T < 5 minutes remaining.
+   Uses CSS keyframe animation for a 
+   "Color Pulse" effect as per PRD.
+   ──────────────────────────────────────── */
+.ct-urgent-pulse {
+    animation: ct-color-pulse 1.2s ease-in-out infinite;
+    border: 2px solid rgba(255, 255, 255, 0.5) !important;
+}
+
+@keyframes ct-color-pulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.6);
+        filter: brightness(1);
+    }
+
+    50% {
+        transform: scale(1.015);
+        box-shadow: 0 0 0 12px rgba(255, 77, 77, 0);
+        filter: brightness(1.15);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 77, 77, 0);
+        filter: brightness(1);
+    }
+}
+
+/* ─── Responsive Adjustments ──────────── */
+@media (max-width: 480px) {
+    .ct-wrapper {
+        padding: 10px 14px !important;
+        border-radius: 8px !important;
+        margin: 8px auto !important;
+    }
+
+    .ct-wrapper div[style*="min-width"] {
+        min-width: 42px !important;
+        padding: 3px 6px !important;
+    }
+
+    .ct-wrapper div[style*="font-size: 28px"],
+    .ct-wrapper div[style*="font-size: 36px"] {
+        font-size: 22px !important;
+    }
+}
+
+/* ─── Print — Hide timer ──────────────── */
+@media print {
+    #countdown-timer-widget {
+        display: none !important;
+    }
+}
+
+/* ─── Reduced Motion Preference ────────── */
+@media (prefers-reduced-motion: reduce) {
+    .ct-urgent-pulse {
+        animation: none;
+    }
+
+    .ct-wrapper {
+        transition: none;
+    }
+}

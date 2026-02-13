@@ -1,18 +1,23 @@
 import express from "express";
 import {
-  createOrUpdateTimer,
+  createTimer,
   getAllTimers,
+  getTimerById,
+  updateTimer,
   deleteTimer,
-  getPublicTimer
+  toggleTimer,
 } from "../controllers/timerController.js";
 
 const router = express.Router();
 
-router.get("/public/timer", getPublicTimer);
-
-
-router.post("/timers", createOrUpdateTimer);
+// ============================================
+// ADMIN ROUTES — Require Shopify session auth
+// ============================================
+router.post("/timers", createTimer);
 router.get("/timers", getAllTimers);
+router.get("/timers/:id", getTimerById);
+router.put("/timers/:id", updateTimer);
 router.delete("/timers/:id", deleteTimer);
+router.patch("/timers/:id/toggle", toggleTimer);
 
 export default router;

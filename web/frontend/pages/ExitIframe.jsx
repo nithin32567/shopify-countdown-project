@@ -18,7 +18,8 @@ export default function ExitIframe() {
 
       if (
         [location.hostname, "admin.shopify.com"].includes(url.hostname) ||
-        url.hostname.endsWith(".myshopify.com")
+        url.hostname.endsWith(".myshopify.com") ||
+        url.hostname.endsWith(".trycloudflare.com")
       ) {
         window.open(url, "_top");
       } else {

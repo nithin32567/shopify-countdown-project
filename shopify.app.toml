@@ -16,5 +16,10 @@ api_version = "2026-04"
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
 scopes = "write_products"
 
+[app_proxy]
+url = "https://your-node-server.com/api/proxy" # The CLI will update this automatically
+prefix = "apps"
+subpath = "timer"
+
 [auth]
 redirect_urls = [ "https://example.com/api/auth" ]

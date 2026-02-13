@@ -1,0 +1,16 @@
+{
+  "countdown_timer": {
+    "name": "Countdown Timer",
+    "settings": {
+      "app_url": {
+        "label": "App Backend URL",
+        "info": "Enter your app's public URL to fetch timer data from your backend."
+      }
+    }
+  },
+  "ratings": {
+    "stars": {
+      "label": "Ratings"
+    }
+  }
+}

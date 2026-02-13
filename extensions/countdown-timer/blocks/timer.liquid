@@ -1,0 +1,23 @@
+{% comment %}
+  Countdown Timer App Block
+  Renders a countdown timer fetched from the app backend.
+  Configurable via Theme Editor settings.
+{% endcomment %}
+
+<div
+  id="countdown-timer-widget"
+  data-shop="{{ shop.permanent_domain }}"
+  data-product-id="{{ product.id }}"
+  style="margin: 0; padding: 0; width: 100%;"
+></div>
+
+<link rel="stylesheet" href="{{ 'timer-style.css' | asset_url }}" media="all">
+<script src="{{ 'timer-widget.js' | asset_url }}" type="module" defer></script>
+
+{% schema %}
+{
+  "name": "Countdown Timer",
+  "target": "section",
+  "settings": []
+}
+{% endschema %}
